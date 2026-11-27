@@ -1,0 +1,14 @@
+<%- include('partials/head', { titulo: titulo }) %>
+<body>
+<%- include('partials/navbar') %>
+
+<div class="container my-5 text-center">
+  <h1 class="display-1 fw-bold text-success"><%= codigo %></h1>
+  <h3><%= titulo %></h3>
+  <p class="text-muted"><%= texto %></p>
+  <a href="/" class="btn btn-verde">Volver al inicio</a>
+</div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

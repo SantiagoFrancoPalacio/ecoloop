@@ -1,0 +1,125 @@
+<%- include('../partials/head', { titulo: 'Solicitudes' }) %>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="page-header">
+  <div class="container">
+    <h2 class="fw-bold mb-1">Solicitudes</h2>
+    <p class="mb-0 opacity-75">Aquí ves quién quiere tus objetos y cómo van las que tú pediste.</p>
+  </div>
+</div>
+
+<div class="container my-4">
+  <ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#recibidas" type="button">
+        Recibidas <span class="badge bg-light text-dark ms-1"><%= recibidas.length %></span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#enviadas" type="button">
+        Enviadas <span class="badge bg-light text-dark ms-1"><%= enviadas.length %></span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+
+    <div class="tab-pane fade show active" id="recibidas">
+      <% if (recibidas.length === 0) { %>
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-inbox display-3"></i>
+          <p class="mt-2">Todavía nadie ha pedido tus objetos.</p>
+        </div>
+      <% } %>
+
+      <% recibidas.forEach(s => { %>
+        <div class="card form-card mb-3">
+          <div class="card-body">
+            <div class="d-flex gap-3">
+              <img src="<%= s.objeto.foto %>" class="miniatura" alt="">
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                  <div>
+                    <a href="/objetos/<%= s.objeto._id %>" class="fw-semibold text-decoration-none text-dark"><%= s.objeto.nombre %></a>
+                    <div class="small text-muted">
+                      <i class="bi bi-person"></i> <%= s.solicitante.nombre %> · <%= s.createdAt.toLocaleDateString('es-CO') %>
+                    </div>
+                  </div>
+                  <span class="badge <%= s.estado === 'aprobada' ? 'bg-success' : s.estado === 'pendiente' ? 'bg-warning text-dark' : 'bg-danger' %> align-self-start text-capitalize"><%= s.estado %></span>
+                </div>
+
+                <p class="mt-2 mb-2">“<%= s.motivo %>”</p>
+
+                <% if (s.estado === 'pendiente') { %>
+                  <form method="POST">
+                    <textarea name="respuesta" class="form-control mb-2" rows="2" maxlength="300" placeholder="Mensaje para el solicitante (opcional)"></textarea>
+                    <div class="d-flex gap-2">
+                      <button formaction="/solicitudes/<%= s._id %>/aprobar" class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i> Aprobar</button>
+                      <button formaction="/solicitudes/<%= s._id %>/rechazar" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg"></i> Rechazar</button>
+                    </div>
+                  </form>
+                <% } else { %>
+                  <% if (s.respuesta) { %><p class="small text-muted mb-1">Tu respuesta: <%= s.respuesta %></p><% } %>
+                  <% if (s.estado === 'aprobada') { %>
+                    <p class="small mb-0"><i class="bi bi-envelope"></i> Contacto del solicitante: <strong><%= s.solicitante.correo %></strong></p>
+                  <% } %>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="tab-pane fade" id="enviadas">
+      <% if (enviadas.length === 0) { %>
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-send display-3"></i>
+          <p class="mt-2">Todavía no has pedido ningún objeto.</p>
+          <a href="/objetos" class="btn btn-verde">Ver objetos</a>
+        </div>
+      <% } %>
+
+      <% enviadas.forEach(s => { %>
+        <div class="card form-card mb-3">
+          <div class="card-body">
+            <div class="d-flex gap-3">
+              <img src="<%= s.objeto.foto %>" class="miniatura" alt="">
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                  <div>
+                    <a href="/objetos/<%= s.objeto._id %>" class="fw-semibold text-decoration-none text-dark"><%= s.objeto.nombre %></a>
+                    <div class="small text-muted">
+                      <i class="bi bi-person"></i> Dueño: <%= s.dueno.nombre %> · <%= s.createdAt.toLocaleDateString('es-CO') %>
+                    </div>
+                  </div>
+                  <span class="badge <%= s.estado === 'aprobada' ? 'bg-success' : s.estado === 'pendiente' ? 'bg-warning text-dark' : 'bg-danger' %> align-self-start text-capitalize"><%= s.estado %></span>
+                </div>
+
+                <p class="mt-2 mb-2 small text-muted">“<%= s.motivo %>”</p>
+
+                <% if (s.respuesta) { %>
+                  <p class="small mb-2"><strong>Respuesta del dueño:</strong> <%= s.respuesta %></p>
+                <% } %>
+
+                <% if (s.estado === 'aprobada') { %>
+                  <a href="/objetos/<%= s.objeto._id %>" class="btn btn-verde btn-sm">Ver contacto</a>
+                <% } else if (s.estado === 'pendiente') { %>
+                  <form action="/solicitudes/<%= s._id %>/cancelar" method="POST" onsubmit="return confirm('¿Cancelar esta solicitud?')">
+                    <button class="btn btn-outline-secondary btn-sm">Cancelar solicitud</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

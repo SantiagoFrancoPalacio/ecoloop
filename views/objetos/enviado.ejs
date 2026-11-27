@@ -1,0 +1,23 @@
+<%- include('../partials/head', { titulo: 'Publicación enviada' }) %>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+      <div class="card form-card">
+        <div class="card-body p-5">
+          <i class="bi bi-hourglass-split display-1 text-warning"></i>
+          <h3 class="fw-bold mt-3">¡Publicación enviada!</h3>
+          <p class="text-muted">Un administrador la revisará pronto. Cuando sea aprobada aparecerá en la página y podrás verla en "Mis objetos".</p>
+          <a href="/objetos/mios" class="btn btn-verde">Ver mis objetos</a>
+          <a href="/" class="btn btn-outline-secondary">Ir al inicio</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

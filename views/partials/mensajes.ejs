@@ -1,0 +1,8 @@
+<% if (locals.mensaje) { %>
+  <div class="container mt-3">
+    <div class="alert alert-<%= mensaje.tipo %> alert-dismissible fade show mb-0" role="alert">
+      <%= mensaje.texto %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  </div>
+<% } %>

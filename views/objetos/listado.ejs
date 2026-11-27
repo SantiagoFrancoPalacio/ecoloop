@@ -1,0 +1,47 @@
+<%- include('../partials/head', { titulo: 'Objetos' }) %>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="page-header">
+  <div class="container">
+    <h2 class="fw-bold mb-1">Objetos disponibles</h2>
+    <p class="mb-0 opacity-75">Todas las publicaciones fueron revisadas por un administrador.</p>
+  </div>
+</div>
+
+<div class="container my-4">
+  <form class="filtros row g-2 mb-4" method="GET" action="/objetos">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" name="buscar" class="form-control" placeholder="Buscar objeto..." value="<%= filtros.buscar %>">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="tipo" class="form-select">
+        <option value="">Todos los tipos</option>
+        <option value="donar" <%= filtros.tipo === 'donar' ? 'selected' : '' %>>Donar</option>
+        <option value="cambiar" <%= filtros.tipo === 'cambiar' ? 'selected' : '' %>>Cambiar</option>
+      </select>
+    </div>
+    <div class="col-md-2"><input type="text" name="ciudad" class="form-control" placeholder="Ciudad" value="<%= filtros.ciudad %>"></div>
+    <div class="col-md-2"><button class="btn btn-verde w-100">Filtrar</button></div>
+  </form>
+
+  <% if (objetos.length === 0) { %>
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-inbox display-3"></i>
+      <p class="mt-2">No se encontraron objetos.</p>
+    </div>
+  <% } %>
+
+  <div class="row g-4">
+    <% objetos.forEach(o => { %>
+      <div class="col-sm-6 col-lg-4"><%- include('../partials/objetoCard', { o }) %></div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

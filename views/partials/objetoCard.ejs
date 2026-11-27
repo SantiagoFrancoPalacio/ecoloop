@@ -1,0 +1,14 @@
+<div class="card card-objeto h-100">
+  <div class="position-relative">
+    <img src="<%= o.foto %>" class="card-img-top" alt="<%= o.nombre %>">
+    <span class="badge-tipo tipo-<%= o.tipo %>"><%= o.tipo %></span>
+  </div>
+  <div class="card-body">
+    <h5 class="card-title"><%= o.nombre %></h5>
+    <p class="card-text text-muted small"><%= o.descripcion.length > 80 ? o.descripcion.substring(0, 80) + '...' : o.descripcion %></p>
+    <small class="text-muted"><i class="bi bi-geo-alt-fill text-success"></i> <%= o.ciudad %></small>
+  </div>
+  <div class="card-footer bg-transparent border-0 pb-3">
+    <a href="/objetos/<%= o._id %>" class="btn btn-verde btn-sm w-100">Ver detalle</a>
+  </div>
+</div>

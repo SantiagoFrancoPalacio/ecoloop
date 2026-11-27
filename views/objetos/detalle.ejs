@@ -1,0 +1,105 @@
+<%- include('../partials/head', { titulo: objeto.nombre }) %>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="container my-4">
+  <a href="/objetos" class="btn btn-link text-success ps-0"><i class="bi bi-arrow-left"></i> Volver</a>
+
+  <% if (objeto.moderacion === 'pendiente') { %>
+    <div class="alert alert-warning"><i class="bi bi-hourglass-split"></i> Esta publicación está pendiente de revisión.</div>
+  <% } else if (objeto.moderacion === 'rechazado') { %>
+    <div class="alert alert-danger"><i class="bi bi-x-circle"></i> Publicación rechazada: <%= objeto.motivo %></div>
+  <% } %>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <img src="<%= objeto.foto %>" class="img-fluid rounded-4 shadow-sm w-100" alt="<%= objeto.nombre %>">
+    </div>
+    <div class="col-md-6">
+      <span class="badge-tipo-inline tipo-<%= objeto.tipo %>"><%= objeto.tipo %></span>
+      <% if (objeto.estado === 'reservado') { %><span class="badge bg-warning text-dark ms-1">Reservado</span><% } %>
+      <% if (objeto.estado === 'entregado') { %><span class="badge bg-secondary ms-1">Entregado</span><% } %>
+      <h2 class="fw-bold mt-2"><%= objeto.nombre %></h2>
+      <p class="text-muted">
+        <i class="bi bi-geo-alt-fill text-success"></i> <%= objeto.ciudad %> ·
+        <i class="bi bi-person-fill text-success"></i> <%= objeto.autor ? objeto.autor.nombre : 'Usuario' %>
+      </p>
+      <p><%= objeto.descripcion %></p>
+
+      <div class="card contacto-box border-0 mb-3">
+        <div class="card-body">
+          <h6 class="fw-bold"><i class="bi bi-telephone-fill"></i> Contacto</h6>
+          <% if (verContacto) { %>
+            <p class="mb-0"><%= objeto.contacto %></p>
+          <% } else if (objeto.estado !== 'disponible') { %>
+            <p class="mb-0 small text-muted"><i class="bi bi-lock-fill"></i> Este objeto ya no está disponible.</p>
+          <% } else if (usuario) { %>
+            <p class="mb-0 small text-muted"><i class="bi bi-lock-fill"></i> El contacto se muestra cuando el dueño apruebe tu solicitud.</p>
+          <% } else { %>
+            <p class="mb-0 small text-muted"><i class="bi bi-lock-fill"></i> Inicia sesión y envía una solicitud para ver el contacto.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (esDueno) { %>
+        <% if (pendientes > 0) { %>
+          <div class="alert alert-info d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-envelope-paper"></i> Tienes <strong><%= pendientes %></strong> solicitud(es) pendiente(s) para este objeto.</span>
+            <a href="/solicitudes" class="btn btn-sm btn-verde">Ver</a>
+          </div>
+        <% } %>
+      <% } else if (!usuario) { %>
+        <% if (objeto.moderacion === 'aprobado' && objeto.estado === 'disponible') { %>
+          <a href="/login" class="btn btn-verde mb-3"><i class="bi bi-box-arrow-in-right"></i> Inicia sesión para solicitarlo</a>
+        <% } %>
+      <% } else if (solicitud) { %>
+        <div class="card form-card mb-3">
+          <div class="card-body">
+            <h6 class="fw-bold">Tu solicitud</h6>
+            <p class="small text-muted mb-2">“<%= solicitud.motivo %>”</p>
+            <span class="badge <%= solicitud.estado === 'aprobada' ? 'bg-success' : solicitud.estado === 'pendiente' ? 'bg-warning text-dark' : 'bg-danger' %> text-capitalize"><%= solicitud.estado %></span>
+            <% if (solicitud.respuesta) { %>
+              <p class="small mt-2 mb-0"><strong>Respuesta del dueño:</strong> <%= solicitud.respuesta %></p>
+            <% } %>
+            <% if (solicitud.estado === 'aprobada') { %>
+              <p class="small text-success mt-2 mb-0"><i class="bi bi-check-circle"></i> ¡Aprobada! Ya puedes ver el contacto.</p>
+            <% } %>
+          </div>
+        </div>
+      <% } else if (objeto.moderacion === 'aprobado' && objeto.estado === 'disponible') { %>
+        <form action="/objetos/<%= objeto._id %>/solicitar" method="POST" class="card form-card mb-3">
+          <div class="card-body">
+            <h5 class="fw-bold mb-2"><i class="bi bi-hand-index-thumb"></i> Solicitar este objeto</h5>
+            <label class="form-label small">
+              <%= objeto.tipo === 'donar' ? '¿Por qué necesitas este objeto? Cuéntale al dueño tu motivo.' : '¿Qué ofreces a cambio y por qué te interesa?' %>
+            </label>
+            <textarea name="motivo" class="form-control mb-3" rows="4" minlength="10" maxlength="500" required></textarea>
+            <button class="btn btn-verde">Enviar solicitud</button>
+          </div>
+        </form>
+      <% } else if (objeto.moderacion === 'aprobado') { %>
+        <div class="alert alert-secondary"><i class="bi bi-info-circle"></i> Este objeto ya no está disponible.</div>
+      <% } %>
+
+      <% if (puedeEditar) { %>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="/objetos/<%= objeto._id %>/editar" class="btn btn-outline-success"><i class="bi bi-pencil"></i> Editar</a>
+          <% if (objeto.moderacion === 'aprobado') { %>
+            <form action="/objetos/<%= objeto._id %>/entregado" method="POST">
+              <button class="btn btn-outline-secondary">
+                <i class="bi bi-check2-circle"></i> <%= objeto.estado === 'entregado' ? 'Marcar disponible' : 'Marcar entregado' %>
+              </button>
+            </form>
+          <% } %>
+          <form action="/objetos/<%= objeto._id %>/eliminar" method="POST" onsubmit="return confirm('¿Eliminar esta publicación?')">
+            <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

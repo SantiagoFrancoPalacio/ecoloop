@@ -1,0 +1,88 @@
+<%- include('../partials/head', { titulo: 'Administración' }) %>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="page-header">
+  <div class="container">
+    <h2 class="fw-bold mb-0">Panel de administración</h2>
+  </div>
+</div>
+
+<div class="container my-4">
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6"><div class="stat-box"><h3><%= usuarios.length %></h3><small>Usuarios</small></div></div>
+    <div class="col-md-3 col-6"><div class="stat-box"><h3><%= objetos.length %></h3><small>Publicaciones</small></div></div>
+    <div class="col-md-3 col-6"><div class="stat-box"><h3 class="text-warning"><%= conteo.pendiente %></h3><small>Por revisar</small></div></div>
+    <div class="col-md-3 col-6"><div class="stat-box"><h3><%= entregados %></h3><small>Entregados</small></div></div>
+  </div>
+
+  <% if (conteo.pendiente > 0) { %>
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-hourglass-split"></i> Hay <strong><%= conteo.pendiente %></strong> publicaciones esperando revisión.</span>
+      <a href="/admin/moderacion" class="btn btn-warning btn-sm">Revisar ahora</a>
+    </div>
+  <% } %>
+
+  <h4 class="fw-bold">Usuarios</h4>
+  <div class="card form-card mb-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th class="text-end">Acciones</th></tr></thead>
+        <tbody>
+          <% usuarios.forEach(u => { %>
+            <% const esYo = u._id.toString() === usuario.id; %>
+            <tr>
+              <td><%= u.nombre %> <% if (esYo) { %><small class="text-muted">(tú)</small><% } %></td>
+              <td><%= u.correo %></td>
+              <td><span class="badge <%= u.rol === 'admin' ? 'bg-danger' : 'bg-secondary' %>"><%= u.rol %></span></td>
+              <td class="text-end">
+                <% if (!esYo) { %>
+                  <form action="/admin/usuarios/<%= u._id %>/rol" method="POST" class="d-inline">
+                    <button class="btn btn-outline-secondary btn-sm"><%= u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin' %></button>
+                  </form>
+                  <form action="/admin/usuarios/<%= u._id %>/eliminar" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario y todas sus publicaciones?')">
+                    <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h4 class="fw-bold">Publicaciones</h4>
+  <div class="card form-card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Objeto</th><th>Autor</th><th>Tipo</th><th>Revisión</th><th class="text-end">Acciones</th></tr></thead>
+        <tbody>
+          <% objetos.forEach(o => { %>
+            <tr>
+              <td><img src="<%= o.foto %>" class="miniatura me-2" alt=""><a href="/objetos/<%= o._id %>" class="text-decoration-none text-dark"><%= o.nombre %></a></td>
+              <td><%= o.autor ? o.autor.nombre : '—' %></td>
+              <td class="text-capitalize"><%= o.tipo %></td>
+              <td>
+                <% if (o.moderacion === 'aprobado') { %><span class="badge bg-success">Aprobada</span>
+                <% } else if (o.moderacion === 'pendiente') { %><span class="badge bg-warning text-dark">Pendiente</span>
+                <% } else { %><span class="badge bg-danger">Rechazada</span><% } %>
+              </td>
+              <td class="text-end">
+                <a href="/objetos/<%= o._id %>/editar" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i></a>
+                <form action="/objetos/<%= o._id %>/eliminar" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar esta publicación?')">
+                  <input type="hidden" name="volver" value="/admin">
+                  <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

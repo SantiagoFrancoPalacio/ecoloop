@@ -1,0 +1,104 @@
+<%- include('partials/head', { titulo: 'Inicio' }) %>
+<body>
+<%- include('partials/navbar') %>
+
+<div id="carruselInicio" class="carousel slide carousel-fade carousel-hero" data-bs-ride="carousel" data-bs-interval="6000">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+    <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+    <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+  </div>
+
+  <div class="carousel-inner">
+
+    <div class="carousel-item active">
+      <div class="slide-hero slide-1 text-center text-white">
+        <div class="container">
+          <span class="badge bg-light text-success mb-3 px-3 py-2">ODS 12 · Producción y Consumo Responsables</span>
+          <h1 class="display-3 fw-bold">Dale una segunda vida<br>a tus cosas</h1>
+          <p class="lead mx-auto mb-4" style="max-width: 600px;">Dona o cambia lo que ya no usas y mantenlo en circulación en vez de tirarlo.</p>
+          <a href="/objetos" class="btn btn-light btn-lg me-2">Explorar objetos</a>
+          <a href="/objetos/nuevo" class="btn btn-outline-light btn-lg">Publicar uno</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <div class="slide-hero slide-2 text-center text-white">
+        <div class="container">
+          <div class="ods-numero">12</div>
+          <h2 class="display-4 fw-bold">Consumir menos,<br>reutilizar más</h2>
+          <p class="lead mx-auto mb-4" style="max-width: 620px;">Cada objeto que reutilizamos es un residuo menos y un recurso que se cuida.</p>
+          <a href="/nosotros#ods" class="btn btn-light btn-lg">Conoce el ODS 12</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <div class="slide-hero slide-3 text-center text-white">
+        <div class="container">
+          <h2 class="display-4 fw-bold">Lo que tú ya no usas,<br>otra persona lo necesita</h2>
+          <div class="d-flex justify-content-center flex-wrap gap-2 my-4">
+            <span class="chip-slide"><i class="bi bi-gift"></i> Sin costo</span>
+            <span class="chip-slide"><i class="bi bi-shield-check"></i> Publicaciones revisadas</span>
+            <span class="chip-slide"><i class="bi bi-lock"></i> Contacto solo si el dueño aprueba</span>
+          </div>
+          <a href="/objetos/nuevo" class="btn btn-light btn-lg me-2">Publicar ahora</a>
+          <a href="/objetos" class="btn btn-outline-light btn-lg">Ver objetos</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#carruselInicio" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Anterior</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carruselInicio" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Siguiente</span>
+  </button>
+</div>
+
+<section class="container stats-strip">
+  <div class="row g-3 text-center">
+    <div class="col-4"><div class="stat-box"><h3><%= stats.objetos %></h3><small>Objetos disponibles</small></div></div>
+    <div class="col-4"><div class="stat-box"><h3><%= stats.ciudades %></h3><small>Ciudades</small></div></div>
+    <div class="col-4"><div class="stat-box"><h3><%= stats.entregados %></h3><small>Objetos entregados</small></div></div>
+  </div>
+</section>
+
+<section class="container my-5 py-3">
+  <h2 class="text-center fw-bold mb-5">¿Cómo funciona?</h2>
+  <div class="row text-center g-4">
+    <div class="col-md-3"><div class="paso"><i class="bi bi-camera"></i></div><h6 class="mt-3">1. Publica con foto</h6><p class="text-muted small">Sube el objeto y una foto clara.</p></div>
+    <div class="col-md-3"><div class="paso"><i class="bi bi-shield-check"></i></div><h6 class="mt-3">2. Lo revisamos</h6><p class="text-muted small">Un administrador valida que todo esté bien.</p></div>
+    <div class="col-md-3"><div class="paso"><i class="bi bi-chat-heart"></i></div><h6 class="mt-3">3. Conecta</h6><p class="text-muted small">Otras personas te contactan directamente.</p></div>
+    <div class="col-md-3"><div class="paso"><i class="bi bi-recycle"></i></div><h6 class="mt-3">4. Reutiliza</h6><p class="text-muted small">El objeto sigue en uso y no termina en la basura.</p></div>
+  </div>
+</section>
+
+<section class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Publicados recientemente</h2>
+    <a href="/objetos" class="btn btn-outline-success btn-sm">Ver todos</a>
+  </div>
+  <div class="row g-4">
+    <% ultimos.forEach(o => { %>
+      <div class="col-md-4"><%- include('partials/objetoCard', { o }) %></div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="cta text-center text-white py-5">
+  <div class="container">
+    <h3 class="fw-bold">¿Tienes algo que ya no usas?</h3>
+    <p>Alguien más lo puede necesitar.</p>
+    <a href="/objetos/nuevo" class="btn btn-light btn-lg">Publicar ahora</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+</body>
+</html>

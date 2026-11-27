@@ -1,0 +1,92 @@
+<%- include('../partials/head', { titulo: 'Moderación' }) %>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="page-header">
+  <div class="container">
+    <h2 class="fw-bold mb-1">Moderación de publicaciones</h2>
+    <p class="mb-0 opacity-75">Revisa la foto y los datos antes de aprobar.</p>
+  </div>
+</div>
+
+<div class="container my-4">
+  <div class="row g-3 mb-4">
+    <div class="col-4"><div class="stat-box"><h3 class="text-warning"><%= conteo.pendiente %></h3><small>Pendientes</small></div></div>
+    <div class="col-4"><div class="stat-box"><h3 class="text-success"><%= conteo.aprobado %></h3><small>Aprobadas</small></div></div>
+    <div class="col-4"><div class="stat-box"><h3 class="text-danger"><%= conteo.rechazado %></h3><small>Rechazadas</small></div></div>
+  </div>
+
+  <% if (cola.length === 0) { %>
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-check-circle display-3 text-success"></i>
+      <p class="mt-2">No hay publicaciones pendientes.</p>
+    </div>
+  <% } %>
+
+  <div class="row g-4">
+    <% cola.forEach(o => { %>
+      <div class="col-md-6">
+        <div class="card form-card h-100">
+          <div class="row g-0 h-100">
+            <div class="col-5">
+              <img src="<%= o.foto %>" class="img-moderacion" alt="<%= o.nombre %>">
+            </div>
+            <div class="col-7">
+              <div class="card-body d-flex flex-column h-100">
+                <span class="badge-tipo-inline tipo-<%= o.tipo %> align-self-start"><%= o.tipo %></span>
+                <h5 class="fw-bold mt-2"><%= o.nombre %></h5>
+                <p class="small text-muted mb-1"><%= o.descripcion %></p>
+                <small class="text-muted"><i class="bi bi-person"></i> <%= o.autor ? o.autor.nombre : '—' %> · <i class="bi bi-geo-alt"></i> <%= o.ciudad %></small>
+                <div class="d-flex gap-2 mt-auto pt-3">
+                  <form action="/admin/moderacion/<%= o._id %>/aprobar" method="POST" class="flex-fill">
+                    <button class="btn btn-success btn-sm w-100"><i class="bi bi-check-lg"></i> Aprobar</button>
+                  </form>
+                  <button class="btn btn-outline-danger btn-sm flex-fill" data-bs-toggle="modal" data-bs-target="#modalRechazo" data-id="<%= o._id %>">
+                    <i class="bi bi-x-lg"></i> Rechazar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="modal fade" id="modalRechazo" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="formRechazo" method="POST">
+      <div class="modal-header">
+        <h5 class="modal-title">Rechazar publicación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Motivo del rechazo</label>
+        <select name="motivo" class="form-select mb-3" required>
+          <option value="">Selecciona...</option>
+          <option>La foto no corresponde a un objeto reutilizable.</option>
+          <option>La foto es borrosa o no se ve el objeto.</option>
+          <option>Contenido inapropiado.</option>
+          <option>El objeto está en muy mal estado.</option>
+          <option>Otro</option>
+        </select>
+        <textarea name="comentario" class="form-control" rows="3" maxlength="200" placeholder="Comentario opcional para el usuario"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-danger">Rechazar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script>
+  document.getElementById('modalRechazo').addEventListener('show.bs.modal', e => {
+    const id = e.relatedTarget.dataset.id;
+    document.getElementById('formRechazo').action = '/admin/moderacion/' + id + '/rechazar';
+  });
+</script>
+</body>
+</html>
